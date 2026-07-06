@@ -18,14 +18,19 @@ export function fromCents(value) {
   return cents / 100;
 }
 
+export function hasAtMostTwoDecimals(value) {
+  const text = String(value ?? "").trim();
+  if (!text) return false;
+  return /^\d+(?:\.\d{1,2})?$/.test(text);
+}
+
 export function formatMoneyFromCents(value) {
   const cents = Math.round(Number(value) || 0);
   const sign = cents < 0 ? "-" : "";
   const absoluteCents = Math.abs(cents);
   const amount = absoluteCents / 100;
-  const label = absoluteCents % 100 === 0 ? amount.toFixed(0) : amount.toFixed(2);
 
-  return `${sign}¥${label}`;
+  return `${sign}¥${amount.toFixed(2)}`;
 }
 
 export function formatMoney(value) {

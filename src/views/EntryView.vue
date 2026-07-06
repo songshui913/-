@@ -7,7 +7,7 @@ import MoodPicker from "../components/MoodPicker.vue";
 import { useAppStores } from "../stores/appSetup";
 import { parseExpenseText } from "../utils/aiExpenseParser";
 import { todayString } from "../utils/date";
-import { fromCents } from "../utils/money";
+import { formatMoney, fromCents, hasAtMostTwoDecimals } from "../utils/money";
 
 const props = defineProps({
   id: {
@@ -49,7 +49,14 @@ const categoryOptions = computed(() => {
 });
 
 function validateForm() {
-  errors.amount = Number(form.amount) > 0 ? "" : "金额必须大于 0。";
+  const amount = Number(form.amount);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    errors.amount = "金额必须大于 0。";
+  } else if (!hasAtMostTwoDecimals(form.amount)) {
+    errors.amount = "金额最多支持两位小数。";
+  } else {
+    errors.amount = "";
+  }
   errors.categoryId = form.categoryId ? "" : "请选择一个消费分类。";
   errors.date = form.date ? "" : "日期不能为空。";
 
@@ -114,7 +121,7 @@ function fillFromNaturalLanguage() {
         </button>
         <p v-if="aiError" class="field-error">{{ aiError }}</p>
         <p v-if="aiResult" class="ai-parse-result">
-          已解析：{{ aiResult.amount }} 元 ·
+          已解析：{{ formatMoney(aiResult.amount) }} ·
           {{ categoryStore.categoryMap[aiResult.categoryId]?.name || "其他" }} ·
           {{ aiResult.mood === "necessary" ? "必要" : "非必要" }} ·
           已帮你填好，请确认后保存
@@ -123,7 +130,7 @@ function fillFromNaturalLanguage() {
 
       <label>
         金额
-        <input v-model="form.amount" type="number" min="0" step="0.01" placeholder="例如 18" @blur="submitted && validateForm()" />
+        <input v-model="form.amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="例如 18.50" @blur="submitted && validateForm()" />
         <small v-if="errors.amount" class="field-error">{{ errors.amount }}</small>
       </label>
 

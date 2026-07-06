@@ -2,7 +2,7 @@
 import { reactive, ref } from "vue";
 import { Download, Pencil, Plus, RotateCcw, Save, Upload, X } from "@lucide/vue";
 import { useAppStores } from "../stores/appSetup";
-import { formatMoney } from "../utils/money";
+import { formatMoney, hasAtMostTwoDecimals } from "../utils/money";
 
 const { budgetStore, categoryStore, exportData, importData, resetAll } = useAppStores();
 const budgetDraft = reactive({
@@ -63,6 +63,10 @@ function saveBudget(item) {
   const amount = Number(budgetDraft[item.key]);
   if (!Number.isFinite(amount) || amount <= 0) {
     budgetError.value = `${item.label}必须大于 0。`;
+    return;
+  }
+  if (!hasAtMostTwoDecimals(budgetDraft[item.key])) {
+    budgetError.value = `${item.label}最多支持两位小数。`;
     return;
   }
 
@@ -162,6 +166,8 @@ function resetDemoData() {
               v-model="budgetDraft[item.key]"
               type="number"
               min="1"
+              step="0.01"
+              inputmode="decimal"
               :aria-label="`${item.label}金额`"
             />
             <strong v-else>{{ formatMoney(budgetStore[item.key]) }}</strong>
