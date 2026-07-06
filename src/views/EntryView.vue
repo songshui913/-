@@ -7,6 +7,7 @@ import MoodPicker from "../components/MoodPicker.vue";
 import { useAppStores } from "../stores/appSetup";
 import { parseExpenseText } from "../utils/aiExpenseParser";
 import { todayString } from "../utils/date";
+import { fromCents } from "../utils/money";
 
 const props = defineProps({
   id: {
@@ -20,7 +21,7 @@ const { categoryStore, expenseStore } = useAppStores();
 const editingExpense = computed(() => expenseStore.expenses.find((expense) => expense.id === props.id));
 
 const form = reactive({
-  amount: editingExpense.value?.amount || "",
+  amount: editingExpense.value ? fromCents(editingExpense.value.amountCents) : "",
   categoryId: editingExpense.value?.categoryId || categoryStore.activeCategories[0]?.id || "",
   date: editingExpense.value?.date || todayString(),
   note: editingExpense.value?.note || "",

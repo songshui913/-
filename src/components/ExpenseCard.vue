@@ -4,7 +4,7 @@ import { RouterLink } from "vue-router";
 import { Pencil, Trash2 } from "@lucide/vue";
 import { moodOptions } from "../data/seedData";
 import { formatShortDate } from "../utils/date";
-import { formatMoney } from "../utils/money";
+import { formatMoneyFromCents } from "../utils/money";
 
 const props = defineProps({
   expense: {
@@ -37,7 +37,7 @@ function requestDelete() {
         <strong>{{ expense.note }}</strong>
         <p>{{ categoryLabel }} · {{ formatShortDate(expense.date) }} · {{ mood?.label || "未标记" }}</p>
       </div>
-      <span class="expense-amount">{{ formatMoney(expense.amount) }}</span>
+      <span class="expense-amount">{{ formatMoneyFromCents(expense.amountCents) }}</span>
     </div>
     <div class="expense-actions">
       <RouterLink :to="`/entry/${expense.id}`" class="mini-button" aria-label="编辑记录">

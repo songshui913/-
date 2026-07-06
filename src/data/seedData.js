@@ -33,7 +33,7 @@ function createdAtDaysAgo(days, hour, minute) {
 export const seedExpenses = [
   {
     id: "exp-001",
-    amount: 12,
+    amountCents: 1200,
     categoryId: "cat-food",
     note: "午饭",
     date: daysAgo(0),
@@ -42,7 +42,7 @@ export const seedExpenses = [
   },
   {
     id: "exp-002",
-    amount: 18,
+    amountCents: 1800,
     categoryId: "cat-food",
     note: "咖啡",
     date: daysAgo(1),
@@ -51,7 +51,7 @@ export const seedExpenses = [
   },
   {
     id: "exp-003",
-    amount: 32,
+    amountCents: 3200,
     categoryId: "cat-study",
     note: "资料打印",
     date: daysAgo(2),
@@ -60,7 +60,7 @@ export const seedExpenses = [
   },
   {
     id: "exp-004",
-    amount: 45,
+    amountCents: 4500,
     categoryId: "cat-entertainment",
     note: "电影票",
     date: daysAgo(3),
@@ -69,7 +69,7 @@ export const seedExpenses = [
   },
   {
     id: "exp-005",
-    amount: 29,
+    amountCents: 2900,
     categoryId: "cat-shopping",
     note: "日用品",
     date: daysAgo(4),
@@ -78,7 +78,7 @@ export const seedExpenses = [
   },
   {
     id: "exp-006",
-    amount: 66,
+    amountCents: 6600,
     categoryId: "cat-health",
     note: "常备药",
     date: daysAgo(5),
@@ -87,7 +87,7 @@ export const seedExpenses = [
   },
   {
     id: "exp-007",
-    amount: 8,
+    amountCents: 800,
     categoryId: "cat-traffic",
     note: "地铁",
     date: daysAgo(6),

@@ -26,7 +26,7 @@ const filteredExpenses = computed(() => {
   });
 
   return filtered.sort((a, b) => {
-    if (filters.sortBy === "amount-desc") return Number(b.amount) - Number(a.amount);
+    if (filters.sortBy === "amount-desc") return Number(b.amountCents || 0) - Number(a.amountCents || 0);
     if (filters.sortBy === "date-asc") return new Date(`${a.date}T23:59:59`) - new Date(`${b.date}T23:59:59`);
     return new Date(`${b.date}T23:59:59`) - new Date(`${a.date}T23:59:59`);
   });

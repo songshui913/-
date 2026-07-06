@@ -5,7 +5,7 @@ import SimpleBarChart from "../components/SimpleBarChart.vue";
 import { moodOptions } from "../data/seedData";
 import { useAppStores } from "../stores/appSetup";
 import { formatMonthLabel, formatShortDate, getMonthKey, todayString } from "../utils/date";
-import { formatMoney } from "../utils/money";
+import { formatMoney, fromCents, toCents } from "../utils/money";
 
 const { categoryStore, expenseStore, budgetStore } = useAppStores();
 const periodMode = ref("month");
@@ -88,6 +88,10 @@ function barPercent(value, max) {
   return Math.max(6, Math.round((value / max) * 100));
 }
 
+function sumExpenseCents(expenses) {
+  return expenses.reduce((sum, expense) => sum + Number(expense.amountCents || 0), 0);
+}
+
 const periodRange = computed(() => getPeriodRange(periodMode.value, selectedDate.value));
 const periodTitle = computed(() => activePeriod.value.title);
 const periodLabel = computed(() => {
@@ -97,15 +101,17 @@ const periodLabel = computed(() => {
 });
 
 const selectedExpenses = computed(() => expenseStore.expenses.filter((expense) => isInRange(expense.date, periodRange.value)));
-const selectedTotal = computed(() => selectedExpenses.value.reduce((sum, expense) => sum + Number(expense.amount), 0));
+const selectedTotalCents = computed(() => sumExpenseCents(selectedExpenses.value));
+const selectedTotal = computed(() => fromCents(selectedTotalCents.value));
 const periodBudget = computed(() => {
   if (periodMode.value === "week") return Number(budgetStore.weeklyBudget) || 0;
   if (periodMode.value === "year") return Number(budgetStore.yearlyBudget) || 0;
   return Number(budgetStore.monthlyBudget) || 0;
 });
+const periodBudgetCents = computed(() => toCents(periodBudget.value));
 const budgetPercent = computed(() => {
-  if (periodBudget.value <= 0) return 0;
-  return Math.round((selectedTotal.value / periodBudget.value) * 100);
+  if (periodBudgetCents.value <= 0) return 0;
+  return Math.round((selectedTotalCents.value / periodBudgetCents.value) * 100);
 });
 const necessaryRatio = computed(() => {
   if (!selectedExpenses.value.length) return 0;
@@ -127,22 +133,23 @@ function shiftPeriod(offset) {
 
 const categoryItems = computed(() => {
   const totals = selectedExpenses.value.reduce((result, expense) => {
-    result[expense.categoryId] = (result[expense.categoryId] || 0) + Number(expense.amount);
+    result[expense.categoryId] = (result[expense.categoryId] || 0) + Number(expense.amountCents || 0);
     return result;
   }, {});
 
   const max = Math.max(1, ...Object.values(totals));
   return Object.entries(totals)
-    .map(([categoryId, value]) => {
+    .map(([categoryId, valueCents]) => {
       const category = categoryStore.categoryMap[categoryId] || { name: "未分类", color: "#72c7ff" };
       return {
         label: `${category.name}${category.active === false ? "（已停用）" : ""}`,
-        value,
+        value: fromCents(valueCents),
+        valueCents,
         color: category.color,
-        percent: barPercent(value, max)
+        percent: barPercent(valueCents, max)
       };
     })
-    .sort((a, b) => b.value - a.value);
+    .sort((a, b) => b.valueCents - a.valueCents);
 });
 
 const trendItems = computed(() => {
@@ -151,31 +158,35 @@ const trendItems = computed(() => {
   if (periodMode.value === "year") {
     const totals = selectedExpenses.value.reduce((result, expense) => {
       const monthKey = getMonthKey(expense.date);
-      result[monthKey] = (result[monthKey] || 0) + Number(expense.amount);
+      result[monthKey] = (result[monthKey] || 0) + Number(expense.amountCents || 0);
       return result;
     }, {});
     const year = periodRange.value.start.getFullYear();
     const months = Array.from({ length: 12 }, (_, index) => {
       const monthKey = `${year}-${String(index + 1).padStart(2, "0")}`;
-      return { label: `${index + 1}月`, value: totals[monthKey] || 0, color: "#72c7ff" };
+      return { label: `${index + 1}月`, valueCents: totals[monthKey] || 0, color: "#72c7ff" };
     });
-    const max = Math.max(1, ...months.map((item) => item.value));
-    return months.map((item) => ({ ...item, percent: barPercent(item.value, max) }));
+    const max = Math.max(1, ...months.map((item) => item.valueCents));
+    return months.map((item) => ({
+      ...item,
+      value: fromCents(item.valueCents),
+      percent: barPercent(item.valueCents, max)
+    }));
   }
 
   const totals = selectedExpenses.value.reduce((result, expense) => {
-    result[expense.date] = (result[expense.date] || 0) + Number(expense.amount);
+    result[expense.date] = (result[expense.date] || 0) + Number(expense.amountCents || 0);
     return result;
   }, {});
   const trend = Object.entries(totals)
     .sort(([dateA], [dateB]) => new Date(dateA) - new Date(dateB))
-    .map(([date, amount]) => ({ date, amount }));
-  const max = Math.max(1, ...trend.map((item) => item.amount));
+    .map(([date, amountCents]) => ({ date, amountCents }));
+  const max = Math.max(1, ...trend.map((item) => item.amountCents));
   return trend.map((item) => ({
     label: formatShortDate(item.date),
-    value: item.amount,
+    value: fromCents(item.amountCents),
     color: "#72c7ff",
-    percent: barPercent(item.amount, max)
+    percent: barPercent(item.amountCents, max)
   }));
 });
 

@@ -2,6 +2,7 @@ import { defineStore } from "pinia";
 import { watch } from "vue";
 import { moodOptions, seedExpenses } from "../data/seedData";
 import { getLastSevenDays, getMonthKey, isSameMonth, todayString } from "../utils/date";
+import { fromCents, toCents } from "../utils/money";
 import { createId, readStorage, writeStorage } from "../utils/storage";
 
 const STORAGE_KEY = "little-blue-budget-expenses";
@@ -24,9 +25,19 @@ const LEGACY_MOOD_MAP = {
 };
 const TYPE_VALUES = new Set(moodOptions.map((option) => option.value));
 
+function normalizeAmountCents(expense) {
+  const cents = expense?.amountCents ?? toCents(expense?.amount);
+  const amountCents = Math.round(Number(cents));
+  return Number.isFinite(amountCents) ? amountCents : 0;
+}
+
+function sumExpenseCents(expenses) {
+  return expenses.reduce((sum, expense) => sum + normalizeAmountCents(expense), 0);
+}
+
 function normalizeExpense(expense) {
-  const amount = Number(expense?.amount);
-  if (!Number.isFinite(amount) || amount <= 0) return null;
+  const amountCents = normalizeAmountCents(expense);
+  if (amountCents <= 0) return null;
 
   const rawMood = expense.mood || "necessary";
   const mood = LEGACY_MOOD_MAP[rawMood] || (TYPE_VALUES.has(rawMood) ? rawMood : "necessary");
@@ -34,7 +45,7 @@ function normalizeExpense(expense) {
 
   return {
     id: expense.id || createId("exp"),
-    amount,
+    amountCents,
     categoryId,
     note: String(expense.note || "").trim() || "未备注",
     date: expense.date || todayString(),
@@ -60,15 +71,15 @@ export const useExpenseStore = defineStore("expenses", {
     expensesForMonth: (state) => (monthKey) => state.expenses.filter((expense) => isSameMonth(expense.date, monthKey)),
 
     monthTotal() {
-      return this.monthExpenses.reduce((sum, expense) => sum + Number(expense.amount), 0);
+      return fromCents(sumExpenseCents(this.monthExpenses));
     },
 
     totalForMonth() {
-      return (monthKey = getMonthKey()) => this.expensesForMonth(monthKey).reduce((sum, expense) => sum + Number(expense.amount), 0);
+      return (monthKey = getMonthKey()) => fromCents(sumExpenseCents(this.expensesForMonth(monthKey)));
     },
 
     todayTotal() {
-      return this.todayExpenses.reduce((sum, expense) => sum + Number(expense.amount), 0);
+      return fromCents(sumExpenseCents(this.todayExpenses));
     },
 
     sortedExpenses: (state) =>
@@ -110,22 +121,20 @@ export const useExpenseStore = defineStore("expenses", {
       const days = getLastSevenDays();
       return days.map((date) => ({
         date,
-        amount: this.expenses
-          .filter((expense) => expense.date === date)
-          .reduce((sum, expense) => sum + Number(expense.amount), 0)
+        amount: fromCents(sumExpenseCents(this.expenses.filter((expense) => expense.date === date)))
       }));
     },
 
     dailyTrendForMonth() {
       return (monthKey = getMonthKey()) => {
         const totals = this.expensesForMonth(monthKey).reduce((result, expense) => {
-          result[expense.date] = (result[expense.date] || 0) + Number(expense.amount);
+          result[expense.date] = (result[expense.date] || 0) + normalizeAmountCents(expense);
           return result;
         }, {});
 
         return Object.entries(totals)
           .sort(([dateA], [dateB]) => new Date(dateA) - new Date(dateB))
-          .map(([date, amount]) => ({ date, amount }));
+          .map(([date, amountCents]) => ({ date, amount: fromCents(amountCents) }));
       };
     }
   },
@@ -153,7 +162,7 @@ export const useExpenseStore = defineStore("expenses", {
       });
       if (!nextExpense) return;
 
-      expense.amount = nextExpense.amount;
+      expense.amountCents = nextExpense.amountCents;
       expense.categoryId = nextExpense.categoryId;
       expense.note = nextExpense.note;
       expense.date = nextExpense.date;

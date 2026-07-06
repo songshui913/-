@@ -7,14 +7,14 @@ import ExpenseCard from "../components/ExpenseCard.vue";
 import StatCard from "../components/StatCard.vue";
 import { useAppStores } from "../stores/appSetup";
 import { formatMonthLabel, getMonthKey } from "../utils/date";
-import { formatMoney } from "../utils/money";
+import { formatMoney, fromCents } from "../utils/money";
 
 const { budgetStore, categoryStore, expenseStore } = useAppStores();
 
 const currentMonthLabel = computed(() => formatMonthLabel(getMonthKey()));
 const topCategory = computed(() => {
   const totals = expenseStore.monthExpenses.reduce((result, expense) => {
-    result[expense.categoryId] = (result[expense.categoryId] || 0) + Number(expense.amount);
+    result[expense.categoryId] = (result[expense.categoryId] || 0) + Number(expense.amountCents || 0);
     return result;
   }, {});
   const top = Object.entries(totals).sort((a, b) => b[1] - a[1])[0];
@@ -22,7 +22,7 @@ const topCategory = computed(() => {
   const category = categoryStore.categoryMap[top[0]];
   return {
     name: category ? `${category.name}${category.active === false ? "（已停用）" : ""}` : "未分类",
-    amount: top[1]
+    amount: fromCents(top[1])
   };
 });
 </script>
