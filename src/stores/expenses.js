@@ -187,6 +187,10 @@ export const useExpenseStore = defineStore("expenses", {
 
     resetExpenses() {
       this.expenses = migrateExpenses(seedExpenses);
+    },
+
+    clearExpenses() {
+      this.expenses = [];
     }
   }
 });

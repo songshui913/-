@@ -1,10 +1,10 @@
 <script setup>
 import { reactive, ref } from "vue";
-import { Download, Pencil, Plus, RotateCcw, Save, Upload, X } from "@lucide/vue";
+import { Download, Pencil, Plus, RotateCcw, Save, Trash2, Upload, X } from "@lucide/vue";
 import { useAppStores } from "../stores/appSetup";
 import { formatMoney, hasAtMostTwoDecimals } from "../utils/money";
 
-const { budgetStore, categoryStore, exportData, importData, resetAll } = useAppStores();
+const { budgetStore, categoryStore, clearExpenseData, exportData, importData, resetAll } = useAppStores();
 const budgetDraft = reactive({
   weeklyBudget: budgetStore.weeklyBudget,
   monthlyBudget: budgetStore.monthlyBudget,
@@ -30,7 +30,6 @@ const budgetError = ref("");
 const categoryError = ref("");
 const dataMessage = ref("");
 const dataMessageType = ref("success");
-const importText = ref("");
 const importFileInput = ref(null);
 const selectedBackupName = ref("");
 const selectedBackupPayload = ref(null);
@@ -131,22 +130,11 @@ function downloadBackup() {
 
 function applyBackupPayload(payload) {
   importData(payload);
-  importText.value = "";
   selectedBackupName.value = "";
   selectedBackupPayload.value = null;
   if (importFileInput.value) importFileInput.value.value = "";
   syncBudgetDraft();
   editingBudgetKey.value = "";
-}
-
-function importBackupText() {
-  try {
-    const payload = JSON.parse(importText.value);
-    applyBackupPayload(payload);
-    showMessage("备份内容已导入。");
-  } catch (error) {
-    showMessage(error.message || "导入失败，请检查备份内容。", "error");
-  }
 }
 
 function chooseBackupFile() {
@@ -182,6 +170,12 @@ function importSelectedBackup() {
   } catch (error) {
     showMessage(error.message || "导入失败，请检查备份文件。", "error");
   }
+}
+
+function clearRecords() {
+  if (!window.confirm("确定清空所有消费记录吗？预算和分类会保留，清空后无法恢复。")) return;
+  clearExpenseData();
+  showMessage("消费记录已清空。");
 }
 
 function resetDemoData() {
@@ -351,15 +345,6 @@ function resetDemoData() {
         </button>
       </div>
 
-      <label>
-        手动粘贴
-        <textarea v-model="importText" rows="4" placeholder="粘贴备份内容"></textarea>
-      </label>
-      <button class="soft-button" type="button" :disabled="!importText.trim()" @click="importBackupText">
-        <Upload :size="16" aria-hidden="true" />
-        <span>导入粘贴内容</span>
-      </button>
-
       <p v-if="dataMessage" class="data-message" :class="`is-${dataMessageType}`">{{ dataMessage }}</p>
     </div>
   </section>
@@ -367,13 +352,20 @@ function resetDemoData() {
   <section class="panel">
     <div class="section-head">
       <div>
-        <h3>演示数据</h3>
+        <h3>数据管理</h3>
       </div>
     </div>
 
-    <button class="soft-button danger full-button" type="button" @click="resetDemoData">
-      <RotateCcw :size="16" aria-hidden="true" />
-      <span>重置演示数据</span>
-    </button>
+    <div class="settings-block">
+      <button class="soft-button danger full-button" type="button" @click="clearRecords">
+        <Trash2 :size="16" aria-hidden="true" />
+        <span>清空消费记录</span>
+      </button>
+
+      <button class="soft-button danger full-button" type="button" @click="resetDemoData">
+        <RotateCcw :size="16" aria-hidden="true" />
+        <span>重置演示数据</span>
+      </button>
+    </div>
   </section>
 </template>

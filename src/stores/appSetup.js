@@ -23,6 +23,10 @@ export function useAppStores() {
     expenseStore.resetExpenses();
   }
 
+  function clearExpenseData() {
+    expenseStore.clearExpenses();
+  }
+
   function exportData() {
     return {
       app: "little-blue-budget",
@@ -62,6 +66,7 @@ export function useAppStores() {
     categoryStore,
     expenseStore,
     resetAll,
+    clearExpenseData,
     exportData,
     importData
   };
