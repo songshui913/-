@@ -63,6 +63,10 @@ http://localhost:8085
 npm run build
 ```
 
+## 部署说明
+
+项目可部署到 Vercel 或 Netlify。构建命令为 `npm run build`，输出目录为 `dist`。仓库已包含 SPA 路由回退配置，部署后刷新 `/records`、`/stats`、`/settings` 等页面不会出现 404。
+
 ## 目录结构
 
 ```text
