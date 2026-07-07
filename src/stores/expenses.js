@@ -24,6 +24,7 @@ const LEGACY_MOOD_MAP = {
   regret: "optional"
 };
 const TYPE_VALUES = new Set(moodOptions.map((option) => option.value));
+const PREVIOUS_DEMO_IDS = new Set(["exp-001", "exp-002", "exp-003", "exp-004", "exp-005", "exp-006", "exp-007"]);
 
 function normalizeAmountCents(expense) {
   const cents = expense?.amountCents ?? toCents(expense?.amount);
@@ -55,8 +56,14 @@ function normalizeExpense(expense) {
   };
 }
 
-function migrateExpenses(value) {
+function isPreviousDemoData(value, version) {
+  return version < 4 && Array.isArray(value) && value.length === PREVIOUS_DEMO_IDS.size && value.every((expense) => PREVIOUS_DEMO_IDS.has(expense?.id));
+}
+
+function migrateExpenses(value, version = 0) {
   const source = Array.isArray(value) ? value : seedExpenses;
+  if (isPreviousDemoData(source, version)) return seedExpenses.map(normalizeExpense).filter(Boolean);
+
   return source.map(normalizeExpense).filter(Boolean);
 }
 

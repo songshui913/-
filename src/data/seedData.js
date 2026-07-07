@@ -30,6 +30,31 @@ function createdAtDaysAgo(days, hour, minute) {
   return date.toISOString();
 }
 
+function dateInRelativeMonth(monthOffset, day) {
+  const date = new Date();
+  date.setMonth(date.getMonth() + monthOffset, 1);
+  const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+  date.setDate(Math.min(day, lastDay));
+  return toLocalDateString(date);
+}
+
+function createdAtOnDate(dateValue, hour, minute) {
+  const [year, month, day] = dateValue.split("-").map(Number);
+  return new Date(year, month - 1, day, hour, minute, 0, 0).toISOString();
+}
+
+function expense(id, amountCents, categoryId, note, date, mood, hour, minute) {
+  return {
+    id,
+    amountCents,
+    categoryId,
+    note,
+    date,
+    mood,
+    createdAt: createdAtOnDate(date, hour, minute)
+  };
+}
+
 export const seedExpenses = [
   {
     id: "exp-001",
@@ -93,5 +118,28 @@ export const seedExpenses = [
     date: daysAgo(6),
     mood: "necessary",
     createdAt: createdAtDaysAgo(6, 9, 10)
-  }
+  },
+  expense("exp-008", 1550, "cat-food", "早餐包子和豆浆", dateInRelativeMonth(0, 1), "necessary", 8, 12),
+  expense("exp-009", 4200, "cat-shopping", "洗发水和纸巾", dateInRelativeMonth(0, 1), "necessary", 19, 5),
+  expense("exp-010", 980, "cat-traffic", "公交", dateInRelativeMonth(0, 2), "necessary", 9, 20),
+  expense("exp-011", 2590, "cat-food", "麻辣烫", dateInRelativeMonth(0, 2), "optional", 18, 45),
+  expense("exp-012", 8800, "cat-study", "前端课程会员", dateInRelativeMonth(0, 3), "necessary", 21, 10),
+  expense("exp-013", 3600, "cat-entertainment", "和同学桌游", dateInRelativeMonth(0, 4), "optional", 20, 30),
+  expense("exp-014", 1280, "cat-food", "食堂早餐", dateInRelativeMonth(0, 5), "necessary", 8, 5),
+  expense("exp-015", 5500, "cat-health", "感冒药", dateInRelativeMonth(0, 5), "necessary", 16, 12),
+  expense("exp-016", 19900, "cat-shopping", "运动鞋", dateInRelativeMonth(0, 6), "optional", 18, 22),
+  expense("exp-017", 6800, "cat-other", "证件照", dateInRelativeMonth(0, 7), "necessary", 14, 50),
+  expense("exp-018", 2350, "cat-food", "奶茶", dateInRelativeMonth(0, 7), "optional", 17, 35),
+  expense("exp-019", 1200, "cat-traffic", "地铁", dateInRelativeMonth(-1, 3), "necessary", 8, 40),
+  expense("exp-020", 1680, "cat-food", "食堂晚饭", dateInRelativeMonth(-1, 4), "necessary", 18, 8),
+  expense("exp-021", 4500, "cat-study", "打印复习资料", dateInRelativeMonth(-1, 6), "necessary", 15, 18),
+  expense("exp-022", 3280, "cat-food", "周末聚餐", dateInRelativeMonth(-1, 8), "optional", 19, 40),
+  expense("exp-023", 6900, "cat-entertainment", "电影和爆米花", dateInRelativeMonth(-1, 10), "optional", 21, 5),
+  expense("exp-024", 2200, "cat-traffic", "打车去车站", dateInRelativeMonth(-1, 12), "optional", 22, 20),
+  expense("exp-025", 7600, "cat-shopping", "夏季 T 恤", dateInRelativeMonth(-1, 15), "optional", 16, 30),
+  expense("exp-026", 5200, "cat-health", "体检挂号", dateInRelativeMonth(-1, 18), "necessary", 10, 15),
+  expense("exp-027", 1850, "cat-food", "咖啡", dateInRelativeMonth(-1, 21), "optional", 14, 25),
+  expense("exp-028", 9900, "cat-study", "技术书籍", dateInRelativeMonth(-1, 24), "necessary", 20, 10),
+  expense("exp-029", 14800, "cat-other", "校园网费", dateInRelativeMonth(-1, 27), "necessary", 12, 0),
+  expense("exp-030", 3850, "cat-food", "月底聚餐 AA", dateInRelativeMonth(-1, 29), "optional", 19, 30)
 ];

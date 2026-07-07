@@ -1,4 +1,4 @@
-export const STORAGE_VERSION = 3;
+export const STORAGE_VERSION = 4;
 
 const VERSION_FIELD = "__littleBlueVersion";
 
