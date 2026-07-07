@@ -1,23 +1,45 @@
 <script setup>
-import { computed, reactive } from "vue";
+import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { Search } from "@lucide/vue";
 import ExpenseCard from "../components/ExpenseCard.vue";
 import { useAppStores } from "../stores/appSetup";
 
 const { categoryStore, expenseStore } = useAppStores();
+const searchInput = ref("");
+const debouncedQuery = ref("");
+let searchTimer = null;
 
 const filters = reactive({
-  query: "",
   categoryId: "all",
   type: "all",
   sortBy: "date-desc"
 });
 
-const filteredExpenses = computed(() => {
-  const query = filters.query.trim().toLowerCase();
-  const filtered = expenseStore.expenses.filter((expense) => {
+watch(searchInput, (value) => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    debouncedQuery.value = value;
+  }, 250);
+});
+
+onBeforeUnmount(() => {
+  clearTimeout(searchTimer);
+});
+
+const searchableExpenses = computed(() =>
+  expenseStore.expenses.map((expense) => {
     const category = categoryStore.categoryMap[expense.categoryId]?.name || "";
-    const searchable = `${expense.note} ${category}`.toLowerCase();
+    return {
+      expense,
+      searchable: `${expense.note} ${category}`.toLowerCase(),
+      dateTime: new Date(`${expense.date}T23:59:59`).getTime()
+    };
+  })
+);
+
+const filteredExpenses = computed(() => {
+  const query = debouncedQuery.value.trim().toLowerCase();
+  const filtered = searchableExpenses.value.filter(({ expense, searchable }) => {
     return (
       searchable.includes(query) &&
       (filters.categoryId === "all" || expense.categoryId === filters.categoryId) &&
@@ -26,10 +48,10 @@ const filteredExpenses = computed(() => {
   });
 
   return filtered.sort((a, b) => {
-    if (filters.sortBy === "amount-desc") return Number(b.amountCents || 0) - Number(a.amountCents || 0);
-    if (filters.sortBy === "date-asc") return new Date(`${a.date}T23:59:59`) - new Date(`${b.date}T23:59:59`);
-    return new Date(`${b.date}T23:59:59`) - new Date(`${a.date}T23:59:59`);
-  });
+    if (filters.sortBy === "amount-desc") return Number(b.expense.amountCents || 0) - Number(a.expense.amountCents || 0);
+    if (filters.sortBy === "date-asc") return a.dateTime - b.dateTime;
+    return b.dateTime - a.dateTime;
+  }).map(({ expense }) => expense);
 });
 </script>
 
@@ -44,7 +66,7 @@ const filteredExpenses = computed(() => {
     <div class="filter-card">
       <label class="search-field">
         <Search :size="17" aria-hidden="true" />
-        <input v-model="filters.query" type="search" placeholder="搜索备注或分类" />
+        <input v-model="searchInput" type="search" placeholder="搜索备注或分类" />
       </label>
 
       <div class="filter-grid">
