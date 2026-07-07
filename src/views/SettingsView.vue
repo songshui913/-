@@ -31,6 +31,9 @@ const categoryError = ref("");
 const dataMessage = ref("");
 const dataMessageType = ref("success");
 const importText = ref("");
+const importFileInput = ref(null);
+const selectedBackupName = ref("");
+const selectedBackupPayload = ref(null);
 const categoryForm = reactive({
   name: "",
   color: categoryStore.colorOptions[0]
@@ -126,16 +129,58 @@ function downloadBackup() {
   showMessage("备份文件已导出。");
 }
 
-function importBackup() {
+function applyBackupPayload(payload) {
+  importData(payload);
+  importText.value = "";
+  selectedBackupName.value = "";
+  selectedBackupPayload.value = null;
+  if (importFileInput.value) importFileInput.value.value = "";
+  syncBudgetDraft();
+  editingBudgetKey.value = "";
+}
+
+function importBackupText() {
   try {
     const payload = JSON.parse(importText.value);
-    importData(payload);
-    importText.value = "";
-    syncBudgetDraft();
-    editingBudgetKey.value = "";
-    showMessage("备份文件已导入。");
+    applyBackupPayload(payload);
+    showMessage("备份内容已导入。");
   } catch (error) {
     showMessage(error.message || "导入失败，请检查备份内容。", "error");
+  }
+}
+
+function chooseBackupFile() {
+  importFileInput.value?.click();
+}
+
+async function readBackupFile(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+
+  try {
+    const text = await file.text();
+    selectedBackupPayload.value = JSON.parse(text);
+    selectedBackupName.value = file.name;
+    showMessage(`${file.name} 已读取。`);
+  } catch (error) {
+    selectedBackupPayload.value = null;
+    selectedBackupName.value = "";
+    showMessage(error.message || "文件读取失败，请选择正确的备份文件。", "error");
+  }
+}
+
+function importSelectedBackup() {
+  if (!selectedBackupPayload.value) {
+    showMessage("请先选择备份文件。", "error");
+    return;
+  }
+
+  const fileName = selectedBackupName.value || "备份文件";
+  try {
+    applyBackupPayload(selectedBackupPayload.value);
+    showMessage(`${fileName} 已导入。`);
+  } catch (error) {
+    showMessage(error.message || "导入失败，请检查备份文件。", "error");
   }
 }
 
@@ -287,13 +332,32 @@ function resetDemoData() {
         <span>导出备份</span>
       </button>
 
+      <div class="backup-file-card">
+        <input
+          ref="importFileInput"
+          class="visually-hidden"
+          type="file"
+          accept="application/json,.json"
+          @change="readBackupFile"
+        />
+        <button class="soft-button" type="button" @click="chooseBackupFile">
+          <Upload :size="16" aria-hidden="true" />
+          <span>选择备份文件</span>
+        </button>
+        <strong>{{ selectedBackupName || "未选择文件" }}</strong>
+        <button class="primary-button" type="button" :disabled="!selectedBackupPayload" @click="importSelectedBackup">
+          <Save :size="16" aria-hidden="true" />
+          <span>导入所选文件</span>
+        </button>
+      </div>
+
       <label>
-        导入备份
-        <textarea v-model="importText" rows="5" placeholder="粘贴备份内容"></textarea>
+        手动粘贴
+        <textarea v-model="importText" rows="4" placeholder="粘贴备份内容"></textarea>
       </label>
-      <button class="soft-button" type="button" :disabled="!importText.trim()" @click="importBackup">
+      <button class="soft-button" type="button" :disabled="!importText.trim()" @click="importBackupText">
         <Upload :size="16" aria-hidden="true" />
-        <span>导入备份</span>
+        <span>导入粘贴内容</span>
       </button>
 
       <p v-if="dataMessage" class="data-message" :class="`is-${dataMessageType}`">{{ dataMessage }}</p>
