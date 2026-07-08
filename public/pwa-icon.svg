@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- 背景：圆角矩形，蓝主题色 -->
+  <rect width="512" height="512" rx="96" fill="#257fd3"/>
+  <!-- 装饰光斑 -->
+  <circle cx="80" cy="80" r="80" fill="#ffffff" opacity="0.08"/>
+  <circle cx="440" cy="460" r="120" fill="#ffffff" opacity="0.06"/>
+  <!-- 账本图标：两页打开的简化图形 -->
+  <g transform="translate(96 96)" fill="#ffffff">
+    <!-- 左页 -->
+    <path d="M20 40 Q20 24 36 24 L152 24 L152 296 L36 296 Q20 296 20 280 Z" opacity="0.95"/>
+    <!-- 右页 -->
+    <path d="M168 24 L304 24 Q320 24 320 40 L320 280 Q320 296 304 296 L168 296 Z" opacity="0.95"/>
+    <!-- 装订线 -->
+    <rect x="158" y="24" width="4" height="272" fill="#1f6ab8"/>
+    <!-- 左侧三行明细 -->
+    <rect x="40" y="68" width="96" height="10" rx="5" fill="#257fd3"/>
+    <rect x="40" y="100" width="72" height="10" rx="5" fill="#257fd3" opacity="0.6"/>
+    <rect x="40" y="132" width="88" height="10" rx="5" fill="#257fd3" opacity="0.6"/>
+    <rect x="40" y="164" width="56" height="10" rx="5" fill="#257fd3" opacity="0.6"/>
+    <!-- 右侧 ¥ 总和 -->
+    <text x="244" y="206" font-family="Helvetica, Arial, sans-serif" font-size="92" font-weight="700" text-anchor="middle" fill="#257fd3">¥</text>
+  </g>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!--
+    Maskable icon：完整 512×512 安全区。
+    系统会按各设备形状（圆/方/水滴）裁剪，
+    重要内容必须落在中心 80%（safe zone），即
+    102 ≤ x ≤ 410, 102 ≤ y ≤ 410。
+  -->
+  <rect width="512" height="512" fill="#257fd3"/>
+  <!-- 装饰光斑（裁掉无所谓） -->
+  <circle cx="0" cy="0" r="120" fill="#ffffff" opacity="0.07"/>
+  <circle cx="512" cy="512" r="140" fill="#ffffff" opacity="0.07"/>
+  <!-- safe zone 内的图标：等比缩小并居中 -->
+  <g transform="translate(160 160) scale(0.375)">
+    <!-- 左页 -->
+    <path d="M20 40 Q20 24 36 24 L152 24 L152 296 L36 296 Q20 296 20 280 Z" fill="#ffffff" opacity="0.95"/>
+    <!-- 右页 -->
+    <path d="M168 24 L304 24 Q320 24 320 40 L320 280 Q320 296 304 296 L168 296 Z" fill="#ffffff" opacity="0.95"/>
+    <!-- 装订线 -->
+    <rect x="158" y="24" width="4" height="272" fill="#1f6ab8"/>
+    <!-- 左侧明细线 -->
+    <rect x="40" y="68" width="96" height="10" rx="5" fill="#257fd3"/>
+    <rect x="40" y="100" width="72" height="10" rx="5" fill="#257fd3" opacity="0.6"/>
+    <rect x="40" y="132" width="88" height="10" rx="5" fill="#257fd3" opacity="0.6"/>
+    <rect x="40" y="164" width="56" height="10" rx="5" fill="#257fd3" opacity="0.6"/>
+    <!-- 右侧 ¥ -->
+    <text x="244" y="206" font-family="Helvetica, Arial, sans-serif" font-size="92" font-weight="700" text-anchor="middle" fill="#257fd3">¥</text>
+  </g>
+</svg>

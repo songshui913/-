@@ -20,6 +20,7 @@
 - Vue Router
 - localStorage
 - @lucide/vue
+- vite-plugin-pwa（Service Worker + manifest，离线可用 / 可安装）
 - 原生 CSS 移动端响应式布局
 
 ## 核心功能
@@ -33,6 +34,8 @@
 - 金额精度：内部以“分”为单位保存和汇总金额，展示时再格式化为“元”，避免浮点数加减导致的金额误差。
 - 本地持久化：消费记录、分类、预算通过 localStorage 保存，支持版本迁移和异常提示。
 - 数据备份：支持导出备份文件、选择本地 JSON 文件导入，并可清空消费记录或重置演示数据。
+- PWA 离线能力：基于 `vite-plugin-pwa` 生成 manifest 与 Service Worker，预缓存构建产物，支持"添加到主屏幕"和断网访问。
+- 更新与离线提示：内置 `PwaUpdatePrompt` 组件，在新版本可用时给出"刷新"提示，首次缓存完成时给出"已可离线使用"提示。
 
 ## 项目亮点
 
@@ -43,6 +46,7 @@
 - 消费金额在写入 store 前转换为整数分，统计、排序和预算进度都基于整数计算，规避 `0.1 + 0.2` 这类精度问题。
 - 一句话记账保留在前端实现，使用规则解析金额、日期、分类和消费类型，功能轻量且可降级。
 - 本地数据带版本迁移逻辑，兼容旧分类、旧预算和旧消费类型字段，减少本地数据结构升级带来的风险。
+- PWA 缓存策略：`precache` 构建产物保证离线可打开；导航请求使用 `NetworkFirst`（3 秒超时兜底缓存）保证最新版本优先；字体走 `CacheFirst` 长期复用，图片走 `CacheFirst` + 30 天过期，纯前端 SPA 不需要给 API 加代理策略。
 
 ## 本地运行
 
@@ -62,6 +66,25 @@ http://localhost:8085
 ```bash
 npm run build
 ```
+
+构建产物中包含 PWA 相关文件：
+
+- `dist/manifest.webmanifest` —— 应用清单（name / theme_color / icons 等）。
+- `dist/sw.js` + `dist/workbox-*.js` —— Service Worker 与 Workbox runtime。
+- `dist/registerSW.js`（自动注入） —— 客户端注册脚本。
+
+部署到 Vercel / Netlify 后可直接 "添加到主屏幕"；首次访问完成后即可离线使用。
+
+## 离线与缓存策略
+
+| 资源类型 | 策略 | 说明 |
+| --- | --- | --- |
+| 构建产物（HTML/JS/CSS/icons） | `precache` | 发布时打进 SW，首次访问即可离线打开。 |
+| 页面导航（`request.mode === "navigate"`） | `NetworkFirst`（3s 超时） | 优先拿最新版本，断网或超时回退缓存。 |
+| 字体（woff/woff2/ttf/otf） | `CacheFirst`（1 年过期） | 字体基本不变，长期复用收益高。 |
+| 图片（png/jpg/svg/...） | `CacheFirst`（30 天过期） | 复用概率高，过期时间保守一些避免膨胀。 |
+
+> 应用本身没有后端接口，所有数据都在 `localStorage` 里，所以无需为 API 设计单独的 runtime caching 策略——这也是 PWA 与"纯本地存储应用"最自然的组合方式。
 
 ## 部署说明
 
